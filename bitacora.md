@@ -130,3 +130,48 @@ Eliminar el único nodo:     cabeza → [A|null]   cola → [A|null]
 `eliminar` devuelve `{ dato, posicion }` para poder volver a insertar el dato en su sitio, o `null` si no hay coincidencia.
 
 Los historiales de Toby y Mía no venían en el archivo de datos, así que se agregaron datos de ejemplo en `src/db.js` junto a los de Lola.
+
+
+## MiniReto 3: Cola de turnos
+
+### Dibujo del estado de la cola
+
+Se encolan Lola, Toby y Mía, y luego se desencola una vez.
+
+```
+Cola vacía:
+frente → null     final → null     cantidad = 0
+
+encolar(Lola):
+frente → [Lola|null]     final → [Lola|null]     cantidad = 1
+
+encolar(Toby):
+frente → [Lola|→] → [Toby|null]     final → [Toby|null]     cantidad = 2
+
+encolar(Mía):
+frente → [Lola|→] → [Toby|→] → [Mía|null]     final → [Mía|null]     cantidad = 3
+
+desencolar()  (devuelve Lola):
+frente → [Toby|→] → [Mía|null]     final → [Mía|null]     cantidad = 2
+```
+
+Si se desencolara hasta vaciarla, al sacar el último nodo `frente` pasa a `null` y por eso `final` también se pone en `null`. Sin esa corrección, `final` seguiría apuntando a un nodo ya extraído y el siguiente `encolar` enlazaría el nuevo turno a un nodo que no pertenece a la cola.
+
+### Cola de nodos frente a arreglo con push y shift
+
+Se midió con `console.time` encolar y desencolar 100.000 turnos (Node v22, tres corridas):
+
+| Operación | Tiempo medido |
+|---|---|
+| Cola: encolar 100.000 | 14,7 a 34,7 ms |
+| Cola: desencolar 100.000 | 3,8 a 6,5 ms |
+| Arreglo: push 100.000 | 3,3 a 5,1 ms |
+| Arreglo: shift 100.000 | 805 a 838 ms |
+
+Resultado: sacar del frente con `shift` fue unas 150 a 200 veces más lento que `desencolar`, mientras que `push` y `encolar` quedaron en el mismo orden de magnitud.
+
+Explicación:
+- `desencolar` es O(1): solo mueve la referencia `frente` al siguiente nodo.
+- `shift` es O(n): al quitar el primer elemento, el arreglo tiene que reacomodar los demás elementos una posición. Con 100.000 elementos, repetirlo 100.000 veces da del orden de n² movimientos.
+- `encolar` y `push` son O(1) (`push` de forma amortizada). El `push` salió algo más rápido porque crear un objeto `Nodo` por turno tiene un costo propio, pero no crece con el tamaño de la cola.
+- Para la recepción, donde los turnos salen siempre por el frente, la cola de nodos es la estructura adecuada.
