@@ -39,3 +39,69 @@ cabeza
 Qué ocurre: el recorrido imprime solo la vacunación y el costo total da $85.000 en lugar de $275.000.
 
 Por qué: el ciclo `while (actual !== null)` avanza con `actual = actual.siguiente`. Al ser `null` el siguiente del primer nodo, `actual` pasa a ser `null` después de la primera vuelta y el ciclo termina. Los otros dos nodos siguen existiendo en memoria, pero ya no hay ninguna referencia que llegue hasta ellos desde la cabeza, así que el recorrido no puede alcanzarlos.
+
+
+## MiniReto 2: Lista enlazada con cabeza y cola
+
+### Dibujos previos: qué referencias cambian
+
+Notación: `cabeza` y `cola` son referencias de la lista; `[X|→]` es un nodo con su dato y su `siguiente`.
+
+**Caso 1. agregarAlFinal(A) en lista vacía**
+
+```
+Antes:    cabeza → null      cola → null      tamanio = 0
+Después:  cabeza → [A|null]  cola → [A|null]  tamanio = 1
+```
+Cambian: `cabeza`, `cola` y `tamanio`. Ambas apuntan al mismo nodo.
+
+**Caso 2. agregarAlFinal(B) en lista con un nodo**
+
+```
+Antes:    cabeza → [A|null]            cola → [A|null]     tamanio = 1
+Después:  cabeza → [A|→] → [B|null]    cola → [B|null]     tamanio = 2
+```
+Cambian: `cola.siguiente` (pasa a B), `cola` (pasa a B) y `tamanio`. `cabeza` no cambia.
+
+**Caso 3. agregarAlFinal(C) en lista con varios nodos**
+
+```
+Antes:    cabeza → [A|→] → [B|null]             cola → [B|null]   tamanio = 2
+Después:  cabeza → [A|→] → [B|→] → [C|null]     cola → [C|null]   tamanio = 3
+```
+Cambian: `cola.siguiente` (pasa a C), `cola` (pasa a C) y `tamanio`. No se recorre nada porque `cola` ya apunta al último nodo.
+
+**Caso 4. agregarAlInicio(A) en lista vacía**
+
+```
+Antes:    cabeza → null      cola → null      tamanio = 0
+Después:  cabeza → [A|null]  cola → [A|null]  tamanio = 1
+```
+Cambian: `cabeza`, `cola` y `tamanio`. Igual que el caso 1.
+
+**Caso 5. agregarAlInicio(B) en lista con un nodo**
+
+```
+Antes:    cabeza → [A|null]            cola → [A|null]   tamanio = 1
+Después:  cabeza → [B|→] → [A|null]    cola → [A|null]   tamanio = 2
+```
+Cambian: `nuevo.siguiente` (apunta a la antigua cabeza), `cabeza` (pasa a B) y `tamanio`. `cola` no cambia.
+
+**Caso 6. agregarAlInicio(C) en lista con varios nodos**
+
+```
+Antes:    cabeza → [B|→] → [A|null]             cola → [A|null]   tamanio = 2
+Después:  cabeza → [C|→] → [B|→] → [A|null]     cola → [A|null]   tamanio = 3
+```
+Cambian: `nuevo.siguiente`, `cabeza` y `tamanio`. `cola` no cambia.
+
+### Complejidad de cada método
+
+| Método | Complejidad | Justificación |
+|---|---|---|
+| agregarAlFinal(dato) | O(1) | Usa la referencia `cola`; no hay ciclos |
+| agregarAlInicio(dato) | O(1) | Usa la referencia `cabeza`; no hay ciclos |
+| recorrer(callback) | O(n) | Visita cada uno de los n nodos una vez |
+| aArreglo() | O(n) | Usa recorrer y agrega cada dato al arreglo |
+| estaVacia() | O(1) | Compara `cabeza` con `null` |
+| obtenerTamanio() | O(1) | Devuelve la propiedad `tamanio` |
