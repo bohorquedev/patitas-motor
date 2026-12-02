@@ -175,3 +175,47 @@ Explicación:
 - `shift` es O(n): al quitar el primer elemento, el arreglo tiene que reacomodar los demás elementos una posición. Con 100.000 elementos, repetirlo 100.000 veces da del orden de n² movimientos.
 - `encolar` y `push` son O(1) (`push` de forma amortizada). El `push` salió algo más rápido porque crear un objeto `Nodo` por turno tiene un costo propio, pero no crece con el tamaño de la cola.
 - Para la recepción, donde los turnos salen siempre por el frente, la cola de nodos es la estructura adecuada.
+
+
+## MiniReto 4: Pila y editor con deshacer y rehacer
+
+### Decisión: pila de nodos o arreglo
+
+La `Pila` se implementó con nodos (reutiliza `Nodo`), con `tope` como única referencia.
+- Con nodos, `apilar`, `desapilar`, `verTope`, `estaVacia` y `tamanio` son O(1) siempre, porque solo se mueve la referencia `tope`.
+- Con un arreglo, `push` y `pop` también son O(1), pero `push` lo es de forma amortizada: cuando el arreglo se llena, hay que copiarlo a uno más grande.
+- Se eligió nodos para mantener el mismo enfoque que `Cola` y `ListaEnlazada` y no depender de ese redimensionamiento oculto.
+
+### Qué se guarda en cada acción
+
+Cada acción es un objeto con tres cosas: `descripcion`, `revertir` (cómo deshacerla) y `reaplicar` (cómo volver a hacerla).
+
+| Acción | revertir | reaplicar |
+|---|---|---|
+| agregar(mascota, atencion) | elimina esa atención del historial | la agrega de nuevo al final |
+| eliminar(mascota, condicion) | inserta el dato en la posición donde estaba | la elimina de nuevo |
+
+Por eso `eliminar` guarda el dato y su posición: sin la posición, deshacer no podría devolver la atención a su sitio original.
+
+Regla: cada acción nueva (agregar o eliminar) vacía la pila de rehacer, porque el futuro que se había deshecho ya no es válido.
+
+### Traza de las dos pilas
+
+Las pilas se muestran con el tope a la izquierda. El historial es el de Lola.
+
+| Paso | Pila deshacer | Pila rehacer | Historial |
+|---|---|---|---|
+| inicio | [] | [] | [] |
+| 1. agregar A | [agregar A] | [] | [A] |
+| 2. agregar B | [agregar B, agregar A] | [] | [A, B] |
+| 3. eliminar A | [eliminar A, agregar B, agregar A] | [] | [B] |
+| 4. deshacer | [agregar B, agregar A] | [eliminar A] | [A, B] |
+| 5. deshacer | [agregar A] | [agregar B, eliminar A] | [A] |
+| 6. rehacer | [agregar B, agregar A] | [eliminar A] | [A, B] |
+| 7. agregar C | [agregar C, agregar B, agregar A] | [] | [A, B, C] |
+| 8. rehacer | [agregar C, agregar B, agregar A] | [] | [A, B, C] |
+
+Detalles que muestra la traza:
+- En el paso 4, deshacer la eliminación devuelve A a la posición 0, por eso el historial vuelve a ser [A, B] y no [B, A].
+- En el paso 7, agregar C vacía la pila de rehacer: la acción "eliminar A" ya no se puede rehacer.
+- En el paso 8, rehacer con la pila de rehacer vacía no hace nada ni produce error. Lo mismo ocurre con deshacer cuando no hay acciones.
