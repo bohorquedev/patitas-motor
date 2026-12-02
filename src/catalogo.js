@@ -76,4 +76,77 @@ function profundidad(categoria) {
   return 1 + maxima;
 }
 
-module.exports = { catalogo, listarCatalogo, contarServicios, profundidad };
+function buscarServicio(categoria, nombre) {
+  for (const servicio of categoria.servicios) {
+    if (servicio.nombre === nombre) {
+      return servicio;
+    }
+  }
+  for (const subcategoria of categoria.subcategorias) {
+    const encontrado = buscarServicio(subcategoria, nombre);
+    if (encontrado !== null) {
+      return encontrado;
+    }
+  }
+  return null;
+}
+
+function buscarRuta(categoria, nombre, ruta) {
+  const rutaActual = [...ruta, categoria.nombre];
+  for (const servicio of categoria.servicios) {
+    if (servicio.nombre === nombre) {
+      return [...rutaActual, servicio.nombre];
+    }
+  }
+  for (const subcategoria of categoria.subcategorias) {
+    const encontrada = buscarRuta(subcategoria, nombre, rutaActual);
+    if (encontrada !== null) {
+      return encontrada;
+    }
+  }
+  return null;
+}
+
+function rutaDeServicio(categoria, nombre) {
+  return buscarRuta(categoria, nombre, []);
+}
+
+function sumarPrecios(categoria) {
+  let total = 0;
+  for (const servicio of categoria.servicios) {
+    total += servicio.precio;
+  }
+  for (const subcategoria of categoria.subcategorias) {
+    total += sumarPrecios(subcategoria);
+  }
+  return total;
+}
+
+function precioPaquete(categoria) {
+  const suma = sumarPrecios(categoria);
+  return suma - (suma * 10) / 100;
+}
+
+function serviciosEnRango(categoria, minimo, maximo) {
+  const resultado = [];
+  for (const servicio of categoria.servicios) {
+    if (servicio.precio >= minimo && servicio.precio <= maximo) {
+      resultado.push(servicio);
+    }
+  }
+  for (const subcategoria of categoria.subcategorias) {
+    resultado.push(...serviciosEnRango(subcategoria, minimo, maximo));
+  }
+  return resultado;
+}
+
+module.exports = {
+  catalogo,
+  listarCatalogo,
+  contarServicios,
+  profundidad,
+  buscarServicio,
+  rutaDeServicio,
+  precioPaquete,
+  serviciosEnRango,
+};

@@ -258,3 +258,49 @@ En las pruebas se hizo una copia del catálogo y se agregó la subcategoría Oft
 - listarCatalogo mostró Oftalmología con la sangría del nivel 4.
 
 La prueba se hace sobre una copia para que el catálogo original quede con sus 9 servicios, que es lo que usan los retos siguientes.
+
+
+## MiniReto 6: Búsqueda, rutas y precios en el catálogo
+
+### Funciones recursivas y funciones auxiliares
+
+| Función | Cómo se resolvió |
+|---|---|
+| buscarServicio(categoria, nombre) | Revisa primero los servicios propios y luego llama a la función con cada subcategoría. En cuanto una llamada devuelve algo distinto de `null`, se devuelve de inmediato y no se sigue recorriendo |
+| rutaDeServicio(categoria, nombre) | Función principal que llama a la auxiliar `buscarRuta(categoria, nombre, ruta)`. La auxiliar arma la ruta con arreglos (`[...ruta, categoria.nombre]`) para que cada rama tenga su propia copia |
+| precioPaquete(categoria) | Función principal que llama a la auxiliar `sumarPrecios(categoria)` y aplica el 10 % de descuento una sola vez |
+| serviciosEnRango(categoria, minimo, maximo) | Junta los servicios propios dentro del rango y agrega con `push(...)` lo que devuelve cada subcategoría |
+
+Por qué se separan principal y auxiliar:
+- En `rutaDeServicio`, quien llama no debería tener que pasar la ruta inicial `[]`; la auxiliar lleva ese parámetro extra.
+- En `precioPaquete`, la auxiliar solo suma y la principal es la única que aplica el descuento.
+
+### Por qué el descuento no puede ir dentro de la recursión
+
+Si cada llamada recursiva aplicara el 10 % a lo que devuelve, el descuento se aplicaría una vez por cada nivel de profundidad. Con Cirugías, cuyos servicios suman 780.000 (Esterilización 630.000 y Limpieza dental 150.000):
+
+```
+Descuento dentro de la recursión (incorrecto):
+  Esterilización  = 630.000 - 10 %  = 567.000
+  Limpieza dental = 150.000 - 10 %  = 135.000
+  Cirugías        = 0 + 567.000 + 135.000 = 702.000, y luego otro 10 %  →  631.800
+
+Descuento una sola vez al final (correcto):
+  suma de todos los servicios = 780.000
+  precioPaquete(Cirugías)     = 780.000 - 10 %  = 702.000
+```
+
+El resultado incorrecto (631.800) equivale a un 19 % de descuento y empeora cuanto más profunda es la categoría. El resultado correcto es 702.000.
+
+### Pruebas realizadas
+
+Cada función se probó con un servicio del primer nivel (Rabia), uno del nivel más profundo (Dermatología) y uno inexistente (Peluquería), además de una categoría vacía.
+
+| Prueba | Resultado |
+|---|---|
+| rutaDeServicio("Gata") | Patitas, Cirugías, Esterilización, Gata |
+| precioPaquete(Cirugías) | 702.000 |
+| precioPaquete(Vacunas) | 117.000 |
+| serviciosEnRango(80.000, 150.000) | Consulta a domicilio, Dermatología, Cardiología, Con anestesia, Triple felina (5 servicios) |
+
+Para comprobar que `buscarServicio` se detiene al encontrar el servicio, se armó un árbol donde la subcategoría que viene después tiene un `servicios` que lanza un error si alguien lo lee. La búsqueda terminó sin error, así que esa rama nunca se visitó.
