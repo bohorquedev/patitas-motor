@@ -1,6 +1,6 @@
 const assert = require("assert");
-const ListaEnlazada = require("../src/ListaEnlazada");
-const { lola, toby, mia } = require("../src/db");
+const ListaEnlazada = require("../src/estructuras/ListaEnlazada");
+const { lola, toby, mia } = require("../src/dominio/db");
 
 function capturar(funcion) {
   const original = console.log;

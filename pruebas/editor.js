@@ -1,6 +1,6 @@
 const assert = require("assert");
-const Pila = require("../src/Pila");
-const Editor = require("../src/Editor");
+const Pila = require("../src/estructuras/Pila");
+const Editor = require("../src/dominio/Editor");
 
 const pila = new Pila();
 assert.ok(pila.estaVacia());

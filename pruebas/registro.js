@@ -1,7 +1,7 @@
 const assert = require("assert");
-const ListaEnlazada = require("../src/ListaEnlazada");
-const RegistroClinico = require("../src/RegistroClinico");
-const { lola, toby, mia } = require("../src/db");
+const ListaEnlazada = require("../src/estructuras/ListaEnlazada");
+const RegistroClinico = require("../src/dominio/RegistroClinico");
+const { lola, toby, mia } = require("../src/dominio/db");
 
 function contarNodos(lista) {
   let cantidad = 0;
