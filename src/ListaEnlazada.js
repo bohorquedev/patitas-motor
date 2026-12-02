@@ -45,6 +45,76 @@ class ListaEnlazada {
     return arreglo;
   }
 
+  buscar(condicion) {
+    let actual = this.cabeza;
+    while (actual !== null) {
+      if (condicion(actual.dato)) {
+        return actual.dato;
+      }
+      actual = actual.siguiente;
+    }
+    return null;
+  }
+
+  insertarEn(posicion, dato) {
+    if (posicion < 0 || posicion > this.tamanio) {
+      return false;
+    }
+    if (posicion === 0) {
+      this.agregarAlInicio(dato);
+      return true;
+    }
+    if (posicion === this.tamanio) {
+      this.agregarAlFinal(dato);
+      return true;
+    }
+    let anterior = this.cabeza;
+    let indice = 1;
+    while (indice < posicion) {
+      anterior = anterior.siguiente;
+      indice++;
+    }
+    const nuevo = new Nodo(dato);
+    nuevo.siguiente = anterior.siguiente;
+    anterior.siguiente = nuevo;
+    this.tamanio++;
+    return true;
+  }
+
+  eliminar(condicion) {
+    let anterior = null;
+    let actual = this.cabeza;
+    let posicion = 0;
+    while (actual !== null) {
+      if (condicion(actual.dato)) {
+        if (anterior === null) {
+          this.cabeza = actual.siguiente;
+        } else {
+          anterior.siguiente = actual.siguiente;
+        }
+        if (actual === this.cola) {
+          this.cola = anterior;
+        }
+        this.tamanio--;
+        return { dato: actual.dato, posicion };
+      }
+      anterior = actual;
+      actual = actual.siguiente;
+      posicion++;
+    }
+    return null;
+  }
+
+  costoTotal() {
+    let total = 0;
+    let actual = this.cabeza;
+    while (actual !== null) {
+      total += actual.dato.costo;
+      actual = actual.siguiente;
+    }
+    return total;
+  }
+
   estaVacia() {
     return this.cabeza === null;
   }

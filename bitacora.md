@@ -105,3 +105,28 @@ Cambian: `nuevo.siguiente`, `cabeza` y `tamanio`. `cola` no cambia.
 | aArreglo() | O(n) | Usa recorrer y agrega cada dato al arreglo |
 | estaVacia() | O(1) | Compara `cabeza` con `null` |
 | obtenerTamanio() | O(1) | Devuelve la propiedad `tamanio` |
+
+
+## Punto de partida v0.1: RegistroClinico
+
+El texto describe el punto de partida del Día 2 como "clases Nodo, ListaEnlazada y RegistroClinico, con los historiales de tres mascotas y su reporte", y los retos siguientes usan buscar, insertar en medio y eliminar. Esta parte los deja listos antes del MiniReto 3.
+
+### Dibujos de eliminar(condicion) antes de programar
+
+```
+Eliminar la cabeza (A):     cabeza → [A|→] → [B|→] → [C|null]
+                            cabeza = A.siguiente  →  cabeza → [B|→] → [C|null]
+
+Eliminar del medio (B):     [A|→] → [B|→] → [C|null]
+                            A.siguiente = B.siguiente  →  [A|→] → [C|null]
+
+Eliminar la cola (C):       [A|→] → [B|→] → [C|null]   cola → C
+                            B.siguiente = null; cola = B
+
+Eliminar el único nodo:     cabeza → [A|null]   cola → [A|null]
+                            cabeza = null; cola = null
+```
+
+`eliminar` devuelve `{ dato, posicion }` para poder volver a insertar el dato en su sitio, o `null` si no hay coincidencia.
+
+Los historiales de Toby y Mía no venían en el archivo de datos, así que se agregaron datos de ejemplo en `src/db.js` junto a los de Lola.
