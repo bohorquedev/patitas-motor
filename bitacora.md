@@ -344,3 +344,34 @@ Qué pasa: cada llamada recursiva deja un marco en la pila de llamadas hasta que
 - Para tamaño, costo total y búsqueda, la versión oficial del motor es la iterativa: tiene el mismo tiempo, no gasta pila y no falla con historiales muy largos.
 - `imprimirAlReves` se mantiene recursiva porque es la forma más directa de recorrer al revés una lista de un solo sentido. Es adecuada para un historial clínico individual, que tiene pocas atenciones. Para listas de decenas de miles de nodos habría que reemplazarla por una versión con pila propia.
 - En el catálogo (MiniRetos 5 y 6) la recursión sí es la mejor opción: la profundidad es pequeña (3 niveles) y la estructura es un árbol, donde la versión iterativa exigiría manejar una pila a mano.
+
+
+## MiniReto 8: Integración y cierre (v1.0)
+
+### Resumen de los MiniRetos
+
+| MiniReto | Qué se construyó | Estructura o técnica | Por qué |
+|---|---|---|---|
+| 1 | Nodo y recorrido de las atenciones de Lola | Nodos enlazados | Entender cómo la cadena de referencias define qué datos se pueden alcanzar |
+| 2 | ListaEnlazada con cabeza y cola | Lista enlazada | Agregar al inicio y al final en O(1) sin mover otros elementos |
+| Punto de partida v0.1 | RegistroClinico, buscar, insertarEn, eliminar | Lista enlazada por mascota | Insertar y eliminar en medio sin reacomodar nada |
+| 3 | Cola de turnos | Cola con `frente` y `final` | Desencolar en O(1); con arreglo y `shift` fue unas 150 a 200 veces más lento con 100.000 turnos |
+| 4 | Pila y Editor | Pila de nodos, dos pilas (deshacer y rehacer) | Lo último que se hizo es lo primero que se revierte |
+| 5 | Catálogo con contar, listar y profundidad | Recursión sobre categorías anidadas | La estructura se repite dentro de sí misma |
+| 6 | Buscar, ruta, precio de paquete y rango | Recursión con funciones auxiliares | Las auxiliares llevan el estado extra (la ruta) y el descuento se aplica una sola vez |
+| 7 | Versiones recursivas en la lista | Recursión sobre nodos | Útil para recorrer al revés; con 100.000 nodos se desborda la pila |
+| 8 | Demo, Recepcion, pruebas finales y organización | Integración | Todas las piezas trabajando juntas |
+
+### Qué se aprendió
+
+- La estructura se elige por la operación que más se repite: sacar por el frente pide una cola, deshacer pide una pila, insertar y eliminar en medio pide una lista enlazada.
+- Los casos borde (estructura vacía, un solo elemento, extremos) son donde se rompen las referencias: `cola` o `final` que quedan apuntando a un nodo ya eliminado.
+- La recursión es la herramienta natural para el catálogo, pero tiene el límite de la pila de llamadas: no sirve para recorrer listas de decenas de miles de nodos.
+
+### Recepcion y la simulación
+
+El texto no detalla la clase Recepcion; se construyó con dos colas (urgencias y consultas generales). Siempre se llama primero a la cola de urgencias y, si está vacía, a la de consultas generales; dentro de cada cola se respeta el orden de llegada. En la simulación de `demo.js` la espera promedio fue de 27 minutos.
+
+### Entrega
+
+El repositorio queda sin remoto conectado ni push. El commit de lanzamiento lleva la etiqueta `v1.0`. Se verificó que el repositorio se clona y que `node demo.js` y `node pruebas/todo.js` funcionan desde la copia limpia.
