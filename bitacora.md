@@ -219,3 +219,42 @@ Detalles que muestra la traza:
 - En el paso 4, deshacer la eliminación devuelve A a la posición 0, por eso el historial vuelve a ser [A, B] y no [B, A].
 - En el paso 7, agregar C vacía la pila de rehacer: la acción "eliminar A" ya no se puede rehacer.
 - En el paso 8, rehacer con la pila de rehacer vacía no hace nada ni produce error. Lo mismo ocurre con deshacer cuando no hay acciones.
+
+
+## MiniReto 5: Recursión sobre el catálogo de servicios
+
+### Diseño previo de cada función
+
+Cada categoría tiene `nombre`, `servicios` (lista de servicios con `nombre` y `precio`) y `subcategorias` (lista de categorías con la misma forma). Como la estructura se repite dentro de sí misma, cada función se resuelve con recursión.
+
+| Función | Caso base | Reducción | Combinación |
+|---|---|---|---|
+| contarServicios(categoria) | Una categoría sin subcategorías: el ciclo sobre `subcategorias` no se ejecuta y devuelve solo sus propios servicios | Llamar a la función con cada subcategoría | Sumar los servicios propios y el resultado de cada subcategoría |
+| listarCatalogo(categoria, nivel) | Una categoría sin subcategorías: imprime su nombre y servicios y no llama a nadie más | Llamar a la función con cada subcategoría y `nivel + 1` | No devuelve nada; el orden de las llamadas define el orden de impresión |
+| profundidad(categoria) | Una categoría sin subcategorías: vale 1 | Llamar a la función con cada subcategoría | `1 + el máximo` de las profundidades de las subcategorías |
+
+Cómo se define la profundidad: la categoría raíz (Patitas) cuenta como nivel 1. Por eso Patitas > Consultas > Especializada da 3, Cirugías da 2 (Cirugías > Esterilización) y Vacunas da 1.
+
+### Traza de contarServicios(Cirugías)
+
+Cirugías no tiene servicios propios (0) y tiene dos subcategorías: Esterilización (2 servicios) y Limpieza dental (1 servicio).
+
+```
+Pila de llamadas                                    Qué ocurre
+------------------------------------------------    --------------------------------------------
+[Cirugías]                                          total = 0 (servicios propios). Recorre subcategorías
+[Cirugías, Esterilización]                          total = 2. No tiene subcategorías: devuelve 2
+[Cirugías]                                          total = 0 + 2 = 2
+[Cirugías, Limpieza dental]                         total = 1. No tiene subcategorías: devuelve 1
+[Cirugías]                                          total = 2 + 1 = 3
+[]                                                  devuelve 3
+```
+
+### Verificación de Oftalmología
+
+En las pruebas se hizo una copia del catálogo y se agregó la subcategoría Oftalmología (con el servicio "Consulta oftalmológica") dentro de Especializada. Sin tocar el código de las tres funciones:
+- contarServicios pasó de 9 a 10.
+- profundidad pasó de 3 a 4.
+- listarCatalogo mostró Oftalmología con la sangría del nivel 4.
+
+La prueba se hace sobre una copia para que el catálogo original quede con sus 9 servicios, que es lo que usan los retos siguientes.
