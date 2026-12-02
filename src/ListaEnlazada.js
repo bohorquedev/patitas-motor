@@ -1,5 +1,38 @@
 const Nodo = require("./Nodo");
 
+function tamanioDesde(nodo) {
+  if (nodo === null) {
+    return 0;
+  }
+  return 1 + tamanioDesde(nodo.siguiente);
+}
+
+function costoTotalDesde(nodo) {
+  if (nodo === null) {
+    return 0;
+  }
+  return nodo.dato.costo + costoTotalDesde(nodo.siguiente);
+}
+
+function buscarDesde(nodo, condicion) {
+  if (nodo === null) {
+    return null;
+  }
+  if (condicion(nodo.dato)) {
+    return nodo.dato;
+  }
+  return buscarDesde(nodo.siguiente, condicion);
+}
+
+function imprimirAlRevesDesde(nodo) {
+  if (nodo === null) {
+    return;
+  }
+  imprimirAlRevesDesde(nodo.siguiente);
+  const atencion = nodo.dato;
+  console.log(`${atencion.fecha} | ${atencion.motivo} | ${atencion.veterinario} | $${atencion.costo.toLocaleString("es-CO")}`);
+}
+
 class ListaEnlazada {
   constructor() {
     this.cabeza = null;
@@ -113,6 +146,22 @@ class ListaEnlazada {
       actual = actual.siguiente;
     }
     return total;
+  }
+
+  tamanioRecursivo() {
+    return tamanioDesde(this.cabeza);
+  }
+
+  costoTotalRecursivo() {
+    return costoTotalDesde(this.cabeza);
+  }
+
+  buscarRecursivo(condicion) {
+    return buscarDesde(this.cabeza, condicion);
+  }
+
+  imprimirAlReves() {
+    imprimirAlRevesDesde(this.cabeza);
   }
 
   estaVacia() {

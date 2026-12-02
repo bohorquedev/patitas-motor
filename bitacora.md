@@ -304,3 +304,43 @@ Cada función se probó con un servicio del primer nivel (Rabia), uno del nivel 
 | serviciosEnRango(80.000, 150.000) | Consulta a domicilio, Dermatología, Cardiología, Con anestesia, Triple felina (5 servicios) |
 
 Para comprobar que `buscarServicio` se detiene al encontrar el servicio, se armó un árbol donde la subcategoría que viene después tiene un `servicios` que lanza un error si alguien lo lee. La búsqueda terminó sin error, así que esa rama nunca se visitó.
+
+
+## MiniReto 7: Recursión sobre la lista enlazada
+
+### Versiones recursivas añadidas a ListaEnlazada
+
+| Método | Caso base | Reducción |
+|---|---|---|
+| tamanioRecursivo() | nodo `null` devuelve 0 | `1 + tamaño del resto`, avanzando con `nodo.siguiente` |
+| costoTotalRecursivo() | nodo `null` devuelve 0 | `costo del nodo + costo total del resto` |
+| buscarRecursivo(condicion) | nodo `null` devuelve `null` | si el nodo cumple devuelve su dato; si no, busca en el resto |
+| imprimirAlReves() | nodo `null` no hace nada | primero la llamada con `nodo.siguiente` y después imprime el nodo actual |
+
+`imprimirAlReves` funciona porque imprime después de la llamada recursiva: la llamada más profunda (el último nodo) imprime primero, y al volver hacia atrás se imprimen los demás en orden inverso. Una versión iterativa necesitaría una pila o un arreglo auxiliar.
+
+### Resultado con 100.000 atenciones
+
+| Caso | Resultado |
+|---|---|
+| tamanioRecursivo con 1.000 atenciones | Correcto: 1.000 |
+| costoTotal (iterativo) con 100.000 atenciones | Correcto: 100.000.000 |
+| tamanioRecursivo con 100.000 atenciones | Error: `RangeError: Maximum call stack size exceeded` |
+| costoTotalRecursivo con 100.000 atenciones | Error: `RangeError` |
+
+Qué pasa: cada llamada recursiva deja un marco en la pila de llamadas hasta que se resuelve la llamada siguiente. Para una lista de n nodos, la pila llega a tener n marcos a la vez. Node limita el tamaño de esa pila (en este entorno, unos pocos miles de marcos), así que con 100.000 nodos se desborda.
+
+### Comparación iterativo y recursivo
+
+| Operación | Iterativa: tiempo / memoria extra | Recursiva: tiempo / memoria extra |
+|---|---|---|
+| Tamaño | O(1) con la propiedad `tamanio` (recorrer sería O(n) / O(1)) | O(n) / O(n) por la pila de llamadas |
+| Costo total | O(n) / O(1) | O(n) / O(n) |
+| Buscar | O(n) / O(1) | O(n) / O(n) |
+| Imprimir al revés | Necesita pila o arreglo auxiliar: O(n) / O(n) | O(n) / O(n) por la pila de llamadas |
+
+### Decisión
+
+- Para tamaño, costo total y búsqueda, la versión oficial del motor es la iterativa: tiene el mismo tiempo, no gasta pila y no falla con historiales muy largos.
+- `imprimirAlReves` se mantiene recursiva porque es la forma más directa de recorrer al revés una lista de un solo sentido. Es adecuada para un historial clínico individual, que tiene pocas atenciones. Para listas de decenas de miles de nodos habría que reemplazarla por una versión con pila propia.
+- En el catálogo (MiniRetos 5 y 6) la recursión sí es la mejor opción: la profundidad es pequeña (3 niveles) y la estructura es un árbol, donde la versión iterativa exigiría manejar una pila a mano.
